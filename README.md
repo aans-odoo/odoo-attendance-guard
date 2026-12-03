@@ -36,17 +36,20 @@ Attendance Guard remembers for you:
 
 You need Ubuntu 22.04 or newer with the standard GNOME desktop, and an Odoo 19+ account. It's tested on Ubuntu 24.04 with GNOME 46.
 
+Paste this into a terminal:
+
 ```bash
-cd odoo-attendance-guard
-./install.sh
+wget -qO- https://raw.githubusercontent.com/aans-odoo/odoo-attendance-guard/main/install.sh | bash
 ```
 
-That's all. The installer:
+That's all: there's nothing to clone. The installer:
 
 1. installs any missing system packages (it asks for your password only if something is missing),
 2. copies the app to `~/.local/share/attendance-guard`,
 3. adds **Attendance Guard** to your apps and starts it at every login,
 4. starts it now.
+
+<sub>Prefer to read the script first? [It's here](install.sh), short and commented. From a clone, `./install.sh` does the same thing.</sub>
 
 ## Connect it to Odoo
 
@@ -113,9 +116,16 @@ Quit
 
 ## Update or uninstall
 
+**Update:** run the install command again. Your settings, key and start-at-login choice are kept.
+
 ```bash
-./install.sh               # update: run it again from the new version (settings, key and start-at-login choice are kept)
-./install.sh --uninstall   # remove the app, launcher, autostart, settings and the stored key
+wget -qO- https://raw.githubusercontent.com/aans-odoo/odoo-attendance-guard/main/install.sh | bash
+```
+
+**Uninstall:** this removes the app, launcher, autostart, settings and the stored key.
+
+```bash
+wget -qO- https://raw.githubusercontent.com/aans-odoo/odoo-attendance-guard/main/install.sh | bash -s -- --uninstall
 ```
 
 ## Troubleshooting
