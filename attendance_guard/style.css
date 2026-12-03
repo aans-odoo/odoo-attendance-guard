@@ -1,0 +1,84 @@
+/* Attendance Guard: dark, card-based theme on top of the system GTK3 theme. */
+
+/* ---- window and header ---- */
+window.aag, window.aag > box { background-color: #0d0e0f; color: #e9e9eb; }
+window.aag headerbar { background: #0d0e0f; border: none; box-shadow: none; padding: 8px 14px; min-height: 52px; }
+window.aag headerbar button.titlebutton { background: none; border: none; box-shadow: none; color: #8f9095; }
+.brand { font-size: 15px; font-weight: 500; }
+
+/* ---- tabs: pill track, active tab fills it with a 4px inset ---- */
+window.aag stackswitcher { background: #17181a; border-radius: 999px; padding: 4px; }
+window.aag stackswitcher button { background: none; border: none; box-shadow: none; text-shadow: none;
+    color: #8f9095; border-radius: 999px; padding: 12px 20px; min-height: 0; margin: 0; }
+window.aag stackswitcher button:hover { color: #e9e9eb; }
+window.aag stackswitcher button:checked { background: #2a2b2e; color: #ffffff; }
+
+/* ---- status pill with refresh button ---- */
+.pill { background: #17181a; border-radius: 999px; padding: 4px 4px 4px 18px; font-size: 12px; }
+button.icon-btn { background: transparent; border: none; box-shadow: none; border-radius: 999px; color: #b9babe;
+    min-width: 42px; min-height: 42px; padding: 0; margin: 0; }
+button.icon-btn:hover { background: #2a2b2e; color: #ffffff; }
+button.icon-btn:disabled, button.icon-btn spinner:disabled { color: #b9babe; opacity: 1; }
+
+/* ---- cards and text ---- */
+.card { background-color: #17181a; border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; padding: 20px; }
+.card.glass { background-image: linear-gradient(150deg, rgba(255,255,255,0.08), rgba(255,255,255,0.01)); }
+.card.alert { background-image: linear-gradient(160deg, #3b2725, #1f1716); border-color: rgba(255,120,100,0.14); }
+.card-title { color: #b9babe; font-size: 13px; }
+.card-sep { background: rgba(255,255,255,0.06); min-height: 1px; margin: 4px 0; }
+.muted { color: #74757a; font-size: 12px; }
+.muted.ok { color: #5ad07a; }
+.muted.err { color: #ff6b5e; }
+.row-title { font-size: 14px; color: #e2e2e5; }
+.state { font-size: 18px; }
+.state-aag-in { color: #5ad07a; }
+.state-aag-out { color: #ff5f52; }
+.state-aag-unknown { color: #8e8e93; }
+.hero-num { font-size: 64px; font-weight: 200; color: #f4f4f6; }
+.hero-dim { font-size: 64px; font-weight: 200; color: #55565b; }
+.big { font-size: 30px; font-weight: 300; }
+
+/* ---- save toast ---- */
+.toast { background: #26272b; border: 1px solid rgba(255,255,255,0.10); border-radius: 999px;
+    padding: 10px 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
+.toast label { color: #e9e9eb; font-size: 13px; }
+.toast.ok { background: #1c2e22; border-color: rgba(90,208,122,0.40); }
+.toast.ok label { color: #8fe3a5; }
+.toast.err { background: #3a2422; border-color: rgba(255,95,82,0.45); border-radius: 16px; }
+.toast.err label { color: #ffb4ab; }
+
+/* ---- inputs ---- */
+window.aag scrolledwindow, window.aag viewport { background: transparent; border: none; }
+window.aag entry, window.aag spinbutton { background: #0f1011; color: #e9e9eb; border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; box-shadow: none; }
+window.aag entry { padding: 7px 12px; caret-color: #5ad07a; }
+window.aag entry:focus, window.aag spinbutton:focus-within { border-color: rgba(90,208,122,0.6); }
+window.aag spinbutton entry { border: none; background: none; }
+window.aag spinbutton button { background: none; border: none; box-shadow: none; color: #8f9095; }
+button.btn { background: #232427; color: #e9e9eb; border: 1px solid rgba(255,255,255,0.06); border-radius: 999px;
+    padding: 7px 18px; box-shadow: none; text-shadow: none; }
+button.btn:hover { background: #2d2e32; }
+button.btn:disabled { color: #55565b; }
+button.day { min-width: 38px; min-height: 38px; padding: 0; border-radius: 999px; background: #1f2023;
+    color: #8f9095; border: none; box-shadow: none; text-shadow: none; }
+button.day:checked { background: #5ad07a; color: #0d0e0f; }
+window.aag switch { background: #2a2b2e; border: 2px solid transparent; background-clip: padding-box;
+    border-radius: 999px; }
+window.aag switch:checked { background: #3f9e5d; }
+window.aag switch slider { background: #f2f2f4; border: none; border-radius: 999px; min-width: 22px; min-height: 22px; }
+window.aag scale trough { background: #2a2b2e; border: none; border-radius: 999px; min-height: 6px; }
+window.aag scale highlight { background: #5ad07a; border: none; border-radius: 999px; }
+window.aag scale slider { background: #f2f2f4; border: none; border-radius: 999px; min-width: 18px; min-height: 18px; }
+
+/* ---- focus rings follow each element's shape (GTK3 uses -gtk-outline-radius, not border-radius) ---- */
+window.aag *:focus { outline-color: rgba(90,208,122,0.75); outline-style: solid; outline-width: 2px;
+    outline-offset: 2px; -gtk-outline-radius: 12px; }
+window.aag button.btn:focus, window.aag button.day:focus, window.aag button.icon-btn:focus,
+window.aag stackswitcher button:focus, window.aag switch:focus, window.aag scale:focus { -gtk-outline-radius: 999px; }
+window.aag button.icon-btn:focus { outline-offset: -2px; }  /* stay inside the status pill */
+window.aag entry:focus, window.aag spinbutton entry:focus { outline-style: none; }
+/* switches can't draw outside themselves: ring = green border + card-colored inner gap */
+window.aag switch:focus { outline-style: none; border-color: rgba(90,208,122,0.75); box-shadow: inset 0 0 0 2px #17181a; }
+window.aag switch:focus slider, window.aag switch slider:focus { outline-style: none; box-shadow: none; border: none; }
+window.aag scale:focus { outline-style: none; }
+window.aag scale:focus slider { box-shadow: 0 0 0 3px rgba(90,208,122,0.6); }

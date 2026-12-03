@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""Run Attendance Guard from this folder: ./attendance-guard [--background] [--debug] [--install] [--uninstall]"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from attendance_guard.main import main  # noqa: E402
+
+sys.exit(main())
