@@ -73,6 +73,7 @@ class GuardApp(Gtk.Application):
         self.notifier = Notifier(APP_ICON, self.open_odoo)
         self._build_indicator()
         system.watch_lid(self._on_lid)
+        system.watch_monitors(self._check_undocked)
         system.watch_power(self._on_prepare_sleep, self._on_prepare_shutdown)
         self._end_session.start()
         for sig in (signal.SIGINT, signal.SIGTERM):
@@ -149,6 +150,7 @@ class GuardApp(Gtk.Application):
         elif status.checked_in is False:
             self.notifier.close(*ALERT_KINDS)
         self.sync_locks(now)
+        self._check_undocked()  # ponytail: backstop in case MonitorsChanged was missed, 60 s late at worst
         self._maybe_remind(now)
         self.update_ui()
         waiters, self._waiters = self._waiters, []
@@ -201,11 +203,17 @@ class GuardApp(Gtk.Application):
                 self.ringer.stop()
                 self.log("Lid opened, alarm stopped")
             return
-        if not self._lid_lock.held or system.docked():
+        if not self._lid_lock.held:
             return
         self._alarm("lid", "Lid closed, but you are still checked in!", "Open the lid and check out on Odoo.")
         self._lid_timer = GLib.timeout_add_seconds(self.cfg.ring_seconds, self._lid_done)
         self.refresh(self._lid_recheck)  # maybe you checked out a moment ago
+
+    def _check_undocked(self):
+        """Monitor unplugged while the lid is closed: logind would suspend now, but our lid lock blocks it."""
+        if (self._lid_lock.held and not self._lid_timer and not self._suspending
+                and system.lid_closed() and not system.docked()):
+            self._on_lid(True)
 
     def _lid_recheck(self):
         if self._lid_timer and self.status.checked_in is False:

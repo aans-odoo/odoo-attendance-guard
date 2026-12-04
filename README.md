@@ -87,7 +87,7 @@ All settings save as you type. The defaults suit most of us; change them under *
 |---|---|
 | You arrive on the office Wi-Fi during the arrival window, **not checked in** | A notification, plus a 2 s beep if enabled, every few minutes until you check in. |
 | Departure window, office Wi-Fi, **still checked in** | The departure guard is **armed**. |
-| … and you **close the lid** | The laptop stays awake and rings for 20 s. Open the lid or check out to stop it; otherwise it suspends. Nothing happens if an external monitor is connected. |
+| … and you **close the lid** | The laptop stays awake and rings for 20 s. Open the lid or check out to stop it; otherwise it suspends. With an external monitor connected it rings the same but doesn't suspend; unplug the monitor with the lid still closed and it rings again, then suspends. |
 | … and you **log out, shut down or restart** | It rings as soon as GNOME's dialog opens. The dialog shows *"You are still checked in on Odoo"* and won't confirm by itself. |
 | … and you **suspend from the menu or run `poweroff`** | It rings for the alarm duration (20 s by default) before the system goes down. This only warns you; it can't stop it. |
 | You **leave the office Wi-Fi** while still checked in | One notification. |
