@@ -28,6 +28,7 @@ Attendance Guard remembers for you:
 | 🌙 **An alarm before you leave** | In the evening, if you're still checked in, closing the lid, suspending, logging out or shutting down sets off an alarm. The laptop waits so you can check out. |
 | 🔊 **Rings even when muted** | The alarm unmutes and turns the volume up, then puts your volume and mute setting back. |
 | 🧘 **Quiet the rest of the time** | It only acts on your workdays, during your time windows, on the office Wi-Fi. Everything else is left alone. |
+| ⬆️ **One-click updates** | When a new version is out, the window shows **Update available** and the top-bar menu says so too. Click **Update now** and it restarts on the new version. |
 | 🔐 **Secure** | Your API key is stored in GNOME Keyring and the app only *reads* your own attendance. It never checks you in or out. |
 
 ![The status dot in the top bar, with its menu open](docs/topbar.png)
@@ -99,12 +100,19 @@ All settings save as you type. The defaults suit most of us; change them under *
 - 🔑 **The key stays in GNOME Keyring**, encrypted with your login password. It's never written to a file.
 - 🌐 **Requests go only to your Odoo server, over HTTPS.** Redirects are refused, so the key can't be forwarded anywhere else.
 - 👀 **It's read-only.** It reads only your own attendance records and your name, and it never checks you in or out for you.
+- ⬆️ **Updates come only from this GitHub repository, over HTTPS**, and install only when you click **Update now**. The app checks for a new version a few times a day by reading one small file; it sends nothing about you.
 - 📁 **Settings are stored in** `~/.config/odoo-attendance-guard/config.json`, readable only by you. No telemetry, no third parties.
 - ⚠️ An API key has the same rights as your account. If your laptop is lost, delete the key in Odoo (My Profile → Account Security).
 
 ## Update or uninstall
 
-**Update:** run the install command again. Your settings, key and start-at-login choice are kept.
+**Update:** when a new version is out, a banner **Update available** appears at the top of the window, and the top-bar menu shows **Update available: version …**. Click **Update now**: the app downloads the new version, restarts by itself, and keeps your settings, key and start-at-login choice. If the new version needs an extra system package, Ubuntu asks for your password first.
+
+To look right away, open **Alerts → System → Check for updates**. The same row shows the version you're running.
+
+> Installed before version 1.1.0? Your copy can't update itself yet. Run the install command once more and you'll get the button from then on.
+
+You can still update from a terminal at any time, by running the install command again:
 
 ```bash
 wget -qO- https://raw.githubusercontent.com/aans-odoo/odoo-attendance-guard/main/install.sh | bash
@@ -143,6 +151,12 @@ Click **Alerts → Test alarm**. The alarm plays on your current output, so with
 </details>
 
 <details>
+<summary><b>The update failed</b></summary>
+
+The banner shows the reason, for example no internet connection. Click **Try again**. The installer's full output is in `~/.cache/odoo-attendance-guard/update.log`. If it keeps failing, update from a terminal with the install command, which shows each step.
+</details>
+
+<details>
 <summary><b>I want to see the logs</b></summary>
 
 Quit it from the menu, then run it in a terminal:
@@ -169,6 +183,7 @@ attendance_guard/
 ├── system.py           Wi-Fi, volume, and logind / UPower / GNOME session over D-Bus
 ├── alerts.py           alarm loop and notifications
 ├── desktop.py          launcher and autostart entries
+├── updates.py          update check and one-click update
 └── theme.py · style.css · icons/
 tests/
 ```
@@ -185,3 +200,5 @@ python3 -m unittest discover -s tests -t .
 - While armed, it holds logind inhibitor locks: a *block* on the lid switch, and a *delay* on sleep and shutdown.
 - It registers a GNOME session inhibitor, so the logout dialog explains why.
 - It watches the session bus to ring as soon as that dialog opens.
+
+**Releasing an update:** bump `__version__` in `attendance_guard/__init__.py` and push to `main`. Installed copies read that file from `raw.githubusercontent.com` 30 s after start and every 6 hours, and offer the update when the version is higher. A push without a version bump isn't offered. **Update now** runs the latest `install.sh` the same way as the install command, so a new system package added to `DEPS` is installed too (through the graphical password prompt). A copy run from a source folder doesn't check for updates: use `git pull`.

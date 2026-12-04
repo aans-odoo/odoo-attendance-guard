@@ -4,6 +4,7 @@
 #   From the web:      wget -qO- https://raw.githubusercontent.com/aans-odoo/odoo-attendance-guard/main/install.sh | bash
 #   From a checkout:   ./install.sh
 #   Uninstall:         add "--uninstall"   (web: ... | bash -s -- --uninstall)
+#   The app's "Update now" button runs the latest copy of this script the same way as the web command.
 #
 # Everything lives in main(), called on the last line, so a partially downloaded script never runs.
 set -euo pipefail
@@ -21,8 +22,16 @@ die() { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 cleanup() { [[ -n "$TMP" ]] && rm -rf "$TMP"; return 0; }
 
 stop_running() {
-    pkill -f "attendance-guard( |$)" 2>/dev/null || true
+    local running="attendance-guard( |$)" i
+    pkill -f "$running" 2>/dev/null || true
     pkill -f "odoo-attendance-guard/app.py" 2>/dev/null || true  # pre-1.0 single-file version
+    # Wait for a clean exit (it releases its inhibitor locks): a new copy started while the old one
+    # still owns the app's D-Bus name would just hand over to it and quit.
+    for i in {1..50}; do
+        pgrep -f "$running" >/dev/null || return 0
+        sleep 0.1
+    done
+    pkill -KILL -f "$running" 2>/dev/null || true
 }
 
 # Folder holding attendance_guard/: this checkout, or a fresh download when the script is piped from the web.
@@ -54,7 +63,13 @@ install_deps() {
     done
     if ((${#missing[@]})); then
         say "Installing missing packages: ${missing[*]}"
-        sudo apt-get install -y "${missing[@]}"
+        if { : >/dev/tty; } 2>/dev/null; then
+            sudo apt-get install -y "${missing[@]}"
+        elif command -v pkexec >/dev/null; then  # no terminal (update from the app): graphical password prompt
+            pkexec apt-get install -y "${missing[@]}"
+        else
+            die "Missing packages: ${missing[*]}. Install them with: sudo apt-get install ${missing[*]}"
+        fi
     fi
 }
 

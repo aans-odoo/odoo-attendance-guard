@@ -9,7 +9,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk, Pango  # noqa: E402
 
-from . import APP_NAME, config, desktop, odoo_client, system  # noqa: E402
+from . import APP_NAME, __version__, config, desktop, odoo_client, system, updates  # noqa: E402
 from .theme import APP_ICON, COLORS, ICON_NAMES, STATE_TEXT, WARN_COLOR, rgb  # noqa: E402
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -106,8 +106,11 @@ class Window(Gtk.ApplicationWindow):
         self.stack.add_titled(self._settings_page(self._schedule_cards()), "schedule", "Schedule")
         self.stack.add_titled(self._settings_page(self._alert_cards()), "alerts", "Alerts")
 
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.pack_start(self._update_banner(), False, False, 0)
+        content.pack_start(self.stack, True, True, 0)
         overlay = Gtk.Overlay()
-        overlay.add(self.stack)
+        overlay.add(content)
         overlay.add_overlay(self._toast())
         self.add(overlay)
 
@@ -185,6 +188,58 @@ class Window(Gtk.ApplicationWindow):
         self._fade_timer = None
         self.toast.set_reveal_child(False)
         return False
+
+    def _update_banner(self):
+        """Shown above every tab while a newer version is available (or its update failed)."""
+        self.update_title = label("", "row-title")
+        self.update_sub = label("", "muted", wrap=True, max_width_chars=90)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, valign=Gtk.Align.CENTER)
+        text.pack_start(self.update_title, False, False, 0)
+        text.pack_start(self.update_sub, False, False, 0)
+        self.update_spinner = Gtk.Spinner(active=True, no_show_all=True, valign=Gtk.Align.CENTER)
+        self.update_spinner.get_accessible().set_name("Updating")
+        self.update_btn = button("Update now", lambda *_: self.app.install_update(), "primary")
+        self.update_btn.set_valign(Gtk.Align.CENTER)
+        bar = self.update_bar = Gtk.Box(spacing=14, margin_start=20, margin_end=20, margin_top=16)
+        for c in ("card", "update"):
+            bar.get_style_context().add_class(c)
+        icon = Gtk.Image.new_from_icon_name("software-update-available-symbolic", Gtk.IconSize.LARGE_TOOLBAR)
+        bar.pack_start(icon, False, False, 0)
+        bar.pack_start(text, True, True, 0)
+        bar.pack_end(self.update_btn, False, False, 0)
+        bar.pack_end(self.update_spinner, False, False, 0)
+        self.update_banner = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                                          transition_duration=200)
+        self.update_banner.add(bar)
+        return self.update_banner
+
+    def render_update(self):
+        app = self.app
+        updating = app.update_busy and bool(app.update_version)
+        if app.update_error:
+            title, sub = "Update failed", f"{app.update_error}. Full log: {updates.LOG_FILE}"
+        elif updating:
+            title, sub = f"Updating to version {app.update_version}…", \
+                "Attendance Guard will restart by itself in a moment."
+        else:
+            title, sub = (f"Update available: version {app.update_version}",
+                          f"You have version {__version__}. Attendance Guard restarts after the update; "
+                          "your settings and API key are kept.")
+        self.update_title.set_text(title)
+        self.update_sub.set_text(sub)
+        set_kind(self.update_sub, "err" if app.update_error else None)
+        set_kind(self.update_bar, "err" if app.update_error else None)
+        self.update_btn.set_label("Try again" if app.update_error else "Update now")
+        self.update_btn.set_sensitive(not app.update_busy)
+        self.update_spinner.set_visible(updating)
+        self.update_banner.set_reveal_child(bool(app.update_version))
+
+        if updates.installed():
+            note = app.update_note or "Not checked yet"
+        else:
+            note = "Running from a source folder: update it with git pull"
+        self.version_label.set_text(f"{__version__} · {note}")
+        self.check_btn.set_sensitive(updates.installed() and not app.update_busy)
 
     def _on_refresh(self, _btn):
         self.app.refresh()
@@ -310,6 +365,7 @@ class Window(Gtk.ApplicationWindow):
         self.plan_box.show_all()
         self.timeline.queue_draw()
         self.render_events()
+        self.render_update()
 
     def render_events(self):
         for child in self.events_box.get_children():
@@ -510,6 +566,9 @@ class Window(Gtk.ApplicationWindow):
         system_card = card("System")
         self.autostart = Gtk.Switch()
         system_card.pack_start(row("Start at login", None, self.autostart), False, False, 0)
+        self.version_label = label("", "muted", wrap=True, max_width_chars=60)
+        self.check_btn = button("Check for updates", lambda *_: self.app.check_updates())
+        system_card.pack_start(row("Version", self.version_label, self.check_btn), False, False, 0)
         return [alerts, sound, system_card]
 
     # ------------------------------------------------------------ form and autosave

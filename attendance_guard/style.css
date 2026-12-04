@@ -82,3 +82,16 @@ window.aag switch:focus { outline-style: none; border-color: rgba(90,208,122,0.7
 window.aag switch:focus slider, window.aag switch slider:focus { outline-style: none; box-shadow: none; border: none; }
 window.aag scale:focus { outline-style: none; }
 window.aag scale:focus slider { box-shadow: 0 0 0 3px rgba(90,208,122,0.6); }
+
+/* ---- update banner ---- */
+.card.update { padding: 14px 16px 14px 20px; border-radius: 16px;
+    background-image: linear-gradient(160deg, #1f3326, #151c17); border-color: rgba(90,208,122,0.22); }
+.card.update image { color: #5ad07a; }
+.card.update.err { background-image: linear-gradient(160deg, #3b2725, #1f1716); border-color: rgba(255,120,100,0.14); }
+.card.update.err image { color: #ff6b5e; }
+.card.update label.row-title { color: #e9e9eb; }
+.card.update label.muted { color: #b9babe; }
+.card.update label.muted.err { color: #ffb4ab; }
+button.btn.primary { background: #5ad07a; color: #0d0e0f; border-color: transparent; font-weight: 500; }
+button.btn.primary:hover { background: #6edc8c; }
+button.btn.primary:disabled { background: #2d3a31; color: #8f9095; }

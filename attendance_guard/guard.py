@@ -13,7 +13,7 @@ gi.require_version("AyatanaAppIndicator3", "0.1")
 from gi.repository import AyatanaAppIndicator3 as AppIndicator  # noqa: E402
 from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
-from . import APP_ID, APP_NAME, config, desktop, odoo_client, rules, system  # noqa: E402
+from . import APP_ID, APP_NAME, config, desktop, odoo_client, rules, system, updates  # noqa: E402
 from .alerts import Notifier, Ringer  # noqa: E402
 from .theme import APP_ICON, ICON_DIR, ICON_NAMES, STATE_TEXT, fmt_duration, load_css  # noqa: E402
 from .window import Window  # noqa: E402
@@ -27,6 +27,8 @@ REMINDER_SLACK_SECONDS = 5     # polls are 60 s apart; don't skip a 2-minute rem
 REMINDER_BEEP_SECONDS = 2
 MAX_EVENTS = 7
 ALERT_KINDS = ("left", "lid", "session", "sleep", "shutdown")
+UPDATE_FIRST_CHECK_SECONDS = 30   # after startup, once the network is up
+UPDATE_CHECK_SECONDS = 6 * 3600
 
 
 class GuardApp(Gtk.Application):
@@ -42,6 +44,10 @@ class GuardApp(Gtk.Application):
         self.busy = False
         self.events = []                      # [(datetime, text, level)] newest first, for the Activity card
         self.window = None
+        self.update_version = ""              # newer version available on GitHub, or ""
+        self.update_busy = False              # checking or updating
+        self.update_note = ""                 # result of the last check or update, for the window
+        self.update_error = ""                # why the last update failed, or ""
         self._waiters = []
         self._paused_on = None
         self._last_reminder = 0.0
@@ -73,6 +79,9 @@ class GuardApp(Gtk.Application):
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, self.quit_all)
         GLib.timeout_add_seconds(POLL_SECONDS, self.refresh)
         self.refresh()
+        if updates.installed():
+            GLib.timeout_add_seconds(UPDATE_FIRST_CHECK_SECONDS, lambda: self.check_updates() and False)
+            GLib.timeout_add_seconds(UPDATE_CHECK_SECONDS, self.check_updates)
         if not self.key:
             self.background = False  # first run: open the window to ask for the key
         _log.info("Started (%s)", "API key loaded" if self.key else "no API key yet")
@@ -267,7 +276,9 @@ class GuardApp(Gtk.Application):
         self._m_wifi = Gtk.MenuItem(label="", sensitive=False)
         self._m_pause = Gtk.CheckMenuItem(label="Pause alerts for today")
         self._m_pause.connect("toggled", self._on_pause_toggled)
-        items = [self._m_status, self._m_wifi, Gtk.SeparatorMenuItem(),
+        self._m_update = Gtk.MenuItem(label="", no_show_all=True)
+        self._m_update.connect("activate", lambda *_: self.activate())
+        items = [self._m_status, self._m_wifi, self._m_update, Gtk.SeparatorMenuItem(),
                  ("Open Odoo", lambda *_: self.open_odoo()),
                  ("Refresh now", lambda *_: self.refresh()),
                  self._m_pause, Gtk.SeparatorMenuItem(),
@@ -303,6 +314,8 @@ class GuardApp(Gtk.Application):
         self.indicator.set_icon_full(ICON_NAMES[state], STATE_TEXT[state])
         self._m_status.set_label(self.status_line()[:90])
         self._m_wifi.set_label(f"{'On' if self.on_wifi else 'Not on'} {self.cfg.ssid} Wi-Fi")
+        self._m_update.set_label(f"Update available: version {self.update_version}…")
+        self._m_update.set_visible(bool(self.update_version))
         if self._m_pause.get_active() != self.paused():  # day rolled over, or changed elsewhere
             self._m_pause.handler_block_by_func(self._on_pause_toggled)
             self._m_pause.set_active(self.paused())
@@ -343,3 +356,74 @@ class GuardApp(Gtk.Application):
         self.key, self.user = "", None
         self.log("API key removed")
         self.refresh()
+
+    # ------------------------------------------------------------ updates
+
+    def check_updates(self):
+        """Look for a newer version in a worker thread (also the GLib timer callback)."""
+        if updates.installed() and not self.update_busy:
+            self.update_busy = True
+            self.update_note = "Checking for updates…"
+            self.update_ui()
+            threading.Thread(target=self._fetch_update, daemon=True).start()
+        return True  # keep the GLib timer
+
+    def _fetch_update(self):
+        try:
+            version, error = updates.latest_version(), ""
+        except updates.UpdateError as e:
+            version, error = "", str(e)
+        GLib.idle_add(self._apply_update_check, version, error)
+
+    def _apply_update_check(self, version, error):
+        self.update_busy = False
+        if error:
+            _log.info("Update check failed: %s", error)
+            self.update_note = f"Could not check for updates: {error}"
+        else:
+            try:
+                newer = updates.is_newer(version)
+            except ValueError:
+                newer = False
+            if newer and version != self.update_version:
+                self.log(f"Version {version} is available")
+            self.update_version = version if newer else ""
+            self.update_error = ""
+            self.update_note = (f"Version {version} is available" if newer
+                                else f"Up to date · checked {datetime.now():%H:%M}")
+        self.update_ui()
+        return False
+
+    def install_update(self):
+        """Run the installer in a worker thread. On success it restarts the app on the new version."""
+        if self.update_busy or not self.update_version:
+            return
+        self.update_busy, self.update_error = True, ""
+        self.update_note = f"Updating to version {self.update_version}…"
+        self.log(self.update_note)
+        if self.window:
+            self.window.flush_save()
+        self.update_ui()
+
+        def work():
+            try:
+                updates.run_installer()
+                error = ""
+            except updates.UpdateError as e:
+                error = str(e)
+            except OSError as e:
+                error = f"Cannot run the installer: {e}"
+            GLib.idle_add(done, error)
+
+        def done(error):
+            self.update_busy = False
+            if error:
+                self.update_error = error
+                self.update_note = f"Update failed: {error}"
+                self.log("Update failed", "alert")
+            else:  # installer finished but did not restart us (should not happen): look again
+                self.update_note = "Installer finished. Restart the app to use the new version."
+            self.update_ui()
+            return False
+
+        threading.Thread(target=work, daemon=True).start()
