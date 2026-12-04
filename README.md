@@ -30,6 +30,8 @@ Attendance Guard remembers for you:
 | 🧘 **Quiet the rest of the time** | It only acts on your workdays, during your time windows, on the office Wi-Fi. Everything else is left alone. |
 | 🔐 **Secure** | Your API key is stored in GNOME Keyring and the app only *reads* your own attendance. It never checks you in or out. |
 
+![The status dot in the top bar, with its menu open](docs/topbar.png)
+
 ---
 
 ## Install
@@ -89,20 +91,6 @@ All settings save as you type. The defaults suit most of us; change them under *
 | Odoo **can't be reached** during the departure window | You're treated as checked in, because one needless ring is better than a missed check-out. |
 
 > 💡 **Working from home or on leave?** Choose **Pause alerts for today** in the top-bar menu. Alerts come back by themselves tomorrow.
-
-## The top-bar menu
-
-```
-Checked in since 09:12 · 7h 48m today
-On Odoo Wi-Fi
-─────────────
-Open Odoo
-Refresh now
-Pause alerts for today
-─────────────
-Settings…
-Quit
-```
 
 ---
 
