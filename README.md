@@ -17,19 +17,21 @@ reminds you to check in when you arrive, and rings if you leave the office still
 
 ## Why you'll want it
 
-Checking in and out is mandatory, it only works on the office Wi-Fi, and it's easy to forget. Then you end up opening the dashboard three times a day just to see whether you did.
+Checking in and out is mandatory, works only on the office Wi-Fi, and is easy to forget. A miss means fixing your attendance later, and checking the dashboard all day to be sure gets old fast.
 
-Attendance Guard remembers for you:
+**Attendance Guard keeps track for you, so you can stop thinking about it.**
 
 | | |
 |---|---|
-| 🟢 **See your status at a glance** | A dot in the top-right corner: **green** when you're checked in, **red** when you're not. Open it for *"Checked in since 09:12 · 7h 48m today"*. |
-| ☀️ **Reminders when you arrive** | On the office Wi-Fi in the morning and not checked in? A notification and a short beep every 2 minutes until you check in. |
-| 🌙 **An alarm before you leave** | In the evening, if you're still checked in, closing the lid, suspending, logging out or shutting down sets off an alarm. The laptop waits so you can check out. |
-| 🔊 **Rings even when muted** | The alarm unmutes and turns the volume up, then puts your volume and mute setting back. |
-| 🧘 **Quiet the rest of the time** | It only acts on your workdays, during your time windows, on the office Wi-Fi. Everything else is left alone. |
-| ⬆️ **One-click updates** | When a new version is out, the window shows **Update available** and the top-bar menu says so too. Click **Update now** and it restarts on the new version. |
-| 🔐 **Secure** | Your API key is stored in GNOME Keyring and the app only *reads* your own attendance. It never checks you in or out. |
+| **Know at a glance** | A dot in the top bar: **green** when you're checked in, **red** when you're not. One click shows *"Checked in since 09:12 · 7h 48m today"*. |
+| **Never miss a check-in** | Arrive on the office Wi-Fi without checking in, and it reminds you every 2 minutes until you do. |
+| **Never leave checked in** | In the evening, closing the lid, suspending, logging out or shutting down while still checked in sets off an alarm. The laptop waits so you can check out. |
+| **Hard to miss** | The alarm rings even when you're muted, then puts your volume back. |
+| **Silent otherwise** | It acts only on your workdays, in your time windows, on the office Wi-Fi. |
+| **Safe by design** | Read-only: it never checks you in or out. Your API key stays in GNOME Keyring. |
+| **Updates in one click** | When a new version is out, click **Update now** in the app. |
+
+**Ready in a couple of minutes:** one command and one API key. [Install it ↓](#install)
 
 ![The status dot in the top bar, with its menu open](docs/topbar.png)
 
@@ -91,18 +93,18 @@ All settings save as you type. The defaults suit most of us; change them under *
 | You **leave the office Wi-Fi** while still checked in | One notification. |
 | Odoo **can't be reached** during the departure window | You're treated as checked in, because one needless ring is better than a missed check-out. |
 
-> 💡 **Working from home or on leave?** Choose **Pause alerts for today** in the top-bar menu. Alerts come back by themselves tomorrow.
+> **Working from home or on leave?** Choose **Pause alerts for today** in the top-bar menu. Alerts come back by themselves tomorrow.
 
 ---
 
 ## Privacy and security
 
-- 🔑 **The key stays in GNOME Keyring**, encrypted with your login password. It's never written to a file.
-- 🌐 **Requests go only to your Odoo server, over HTTPS.** Redirects are refused, so the key can't be forwarded anywhere else.
-- 👀 **It's read-only.** It reads only your own attendance records and your name, and it never checks you in or out for you.
-- ⬆️ **Updates come only from this GitHub repository, over HTTPS**, and install only when you click **Update now**. The app checks for a new version a few times a day by reading one small file; it sends nothing about you.
-- 📁 **Settings are stored in** `~/.config/odoo-attendance-guard/config.json`, readable only by you. No telemetry, no third parties.
-- ⚠️ An API key has the same rights as your account. If your laptop is lost, delete the key in Odoo (My Profile → Account Security).
+- **The key stays in GNOME Keyring**, encrypted with your login password. It's never written to a file.
+- **Requests go only to your Odoo server, over HTTPS.** Redirects are refused, so the key can't be forwarded anywhere else.
+- **It's read-only.** It reads only your own attendance records and your name, and it never checks you in or out for you.
+- **Updates come only from this GitHub repository, over HTTPS**, and install only when you click **Update now**. The app checks for a new version a few times a day by reading one small file; it sends nothing about you.
+- **Settings are stored in** `~/.config/odoo-attendance-guard/config.json`, readable only by you. No telemetry, no third parties.
+- **An API key has the same rights as your account.** If your laptop is lost, delete the key in Odoo (My Profile → Account Security).
 
 ## Update or uninstall
 
