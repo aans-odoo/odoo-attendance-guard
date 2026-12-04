@@ -111,7 +111,7 @@ def lid_closed():
 
 
 def docked():
-    """True with an external monitor or dock: logind then ignores the lid, and so do we."""
+    """True with an external monitor or dock: logind then ignores the lid (we still ring, but do not suspend)."""
     return _system_property(*LOGIN1, "Docked", False)
 
 
@@ -135,6 +135,13 @@ def watch_lid(callback):
 
     system_bus().signal_subscribe(UPOWER[0], "org.freedesktop.DBus.Properties", "PropertiesChanged",
                                   UPOWER[1], None, Gio.DBusSignalFlags.NONE, on_signal)
+
+
+def watch_monitors(callback):
+    """callback() when a monitor is plugged or unplugged (GNOME's Mutter; logind's Docked has no change signal)."""
+    session_bus().signal_subscribe("org.gnome.Mutter.DisplayConfig", "org.gnome.Mutter.DisplayConfig",
+                                   "MonitorsChanged", "/org/gnome/Mutter/DisplayConfig", None,
+                                   Gio.DBusSignalFlags.NONE, lambda *_: callback())
 
 
 def watch_power(on_sleep, on_shutdown):
