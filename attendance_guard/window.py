@@ -366,6 +366,7 @@ class Window(Gtk.ApplicationWindow):
         self.timeline.queue_draw()
         self.render_events()
         self.render_update()
+        self._update_key_state()
 
     def render_events(self):
         for child in self.events_box.get_children():
@@ -674,8 +675,12 @@ class Window(Gtk.ApplicationWindow):
 
     def _update_key_state(self):
         saved = bool(self.app.key)
-        self.key_state.set_text("A key is saved in GNOME Keyring. Paste a new one to replace it."
-                                if saved else "No key saved yet.")
+        if self.app.key_locked:
+            text = ("A key is saved, but GNOME Keyring is locked (automatic login). "
+                    "It loads by itself once you type your password, for example on the lock screen.")
+        else:
+            text = "A key is saved in GNOME Keyring. Paste a new one to replace it." if saved else "No key saved yet."
+        self.key_state.set_text(text)
         self.remove_btn.set_sensitive(saved)
 
     # ------------------------------------------------------------ buttons

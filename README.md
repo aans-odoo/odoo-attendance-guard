@@ -108,7 +108,7 @@ All settings save as you type. The defaults suit most of us; change them under *
 
 ## Update or uninstall
 
-**Update:** when a new version is out, a banner **Update available** appears at the top of the window, and the top-bar menu shows **Update available: version …**. Click **Update now**: the app downloads the new version, restarts by itself, and keeps your settings, key and start-at-login choice. If the new version needs an extra system package, Ubuntu asks for your password first.
+**Update:** when a new version is out, you get a notification, the top-bar dot blinks and keeps a blue badge, the top-bar menu starts with **Update available: version …**, and a banner **Update available** appears at the top of the window. Click **Update now** (in the notification or the window): the app downloads the new version, restarts by itself, and keeps your settings, key and start-at-login choice. If the new version needs an extra system package, Ubuntu asks for your password first.
 
 To look right away, open **Alerts → System → Check for updates**. The same row shows the version you're running.
 
@@ -144,6 +144,12 @@ Then log out and back in.
 <summary><b>The dot is grey ("Unknown")</b></summary>
 
 Open the menu: the first line shows the reason. Usually the key has expired or was revoked (*"API key rejected"*), or you're offline. Create a new key and paste it in **Connection**.
+</details>
+
+<details>
+<summary><b>It asks for the API key again after a restart</b></summary>
+
+The key is still saved. With automatic login, Ubuntu leaves GNOME Keyring locked until you type your password, so the app can't read it yet. The app now waits: **Connection** says the keyring is locked, and the key loads by itself within a minute of you typing your password, for example on the lock screen. To have it unlocked right at login, turn off automatic login in **Settings → System → Users**.
 </details>
 
 <details>
@@ -198,7 +204,9 @@ python3 -m unittest discover -s tests -t .
 ```
 
 **How it works:**
-- It finds your user from the API key (`res.users.context_get`), then reads your `hr.attendance` records every minute. An attendance without `check_out` means you're checked in.
+- It finds your user from the API key (`res.users.context_get`), then reads your `hr.attendance` records. An attendance without `check_out` means you're checked in.
+- It reads them every minute only on the office Wi-Fi during the arrival window (until you check in) and the departure window. Otherwise once an hour, or every 5 minutes while the status is unknown, plus right away when you open the window, join or leave the office Wi-Fi, wake the laptop, or close the lid. That's at most about 260 requests on an office day (usually far fewer) and about 24 on other days, instead of 1440.
+- Before it rings for a closed lid or warns that you left the office checked in, it reads your attendance again, so a checkout made a moment ago never rings.
 - While armed, it holds logind inhibitor locks: a *block* on the lid switch, and a *delay* on sleep and shutdown.
 - It registers a GNOME session inhibitor, so the logout dialog explains why.
 - It watches the session bus to ring as soon as that dialog opens.

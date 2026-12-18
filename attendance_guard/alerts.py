@@ -72,7 +72,7 @@ class Ringer:
 
 
 class Notifier:
-    """Critical notifications (shown even in Do Not Disturb), one per kind, with an 'Open Odoo' action."""
+    """Notifications, one per kind, with one action. Critical ones show even in Do Not Disturb."""
 
     def __init__(self, icon_path, open_odoo):
         Notify.init(APP_NAME)
@@ -80,12 +80,14 @@ class Notifier:
         self._open_odoo = open_odoo
         self._live = {}  # kind -> Notification; keeping a reference keeps its action alive
 
-    def show(self, kind, title, body):
+    def show(self, kind, title, body, action=None, critical=True):
+        """action: (button label, callback), 'Open Odoo' by default."""
         self.close(kind)
+        text, callback = action or ("Open Odoo", self._open_odoo)
         n = Notify.Notification.new(title, body, self._icon)
-        n.set_urgency(Notify.Urgency.CRITICAL)
+        n.set_urgency(Notify.Urgency.CRITICAL if critical else Notify.Urgency.NORMAL)
         n.set_hint("desktop-entry", GLib.Variant("s", APP_ID))
-        n.add_action("open", "Open Odoo", lambda *_: self._open_odoo())
+        n.add_action("open", text, lambda *_: callback())
         try:
             n.show()
         except GLib.Error as e:

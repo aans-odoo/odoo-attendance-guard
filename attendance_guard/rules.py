@@ -16,3 +16,12 @@ def departure_armed(cfg, now, status, on_wifi):
     # Unknown state also arms: a missed checkout costs more than one needless ring.
     return (on_wifi and status.checked_in is not False
             and in_window(now, cfg.leave_start, cfg.leave_end, cfg.workdays))
+
+
+def needs_fast_poll(cfg, now, status, on_wifi):
+    """Poll Odoo every minute only while a reminder or the departure alarm depends on the answer."""
+    reminding = (cfg.morning_reminders and status.checked_in is not True
+                 and in_window(now, cfg.arrive_start, cfg.arrive_end, cfg.workdays))
+    guarding = ((cfg.lid_alarm or cfg.session_alarm)
+                and in_window(now, cfg.leave_start, cfg.leave_end, cfg.workdays))
+    return on_wifi and (reminding or guarding)

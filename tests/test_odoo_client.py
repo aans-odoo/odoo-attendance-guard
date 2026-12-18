@@ -26,6 +26,17 @@ class BuildStatus(unittest.TestCase):
         self.assertEqual(st.worked, timedelta(hours=4))
         self.assertEqual(len(st.segments), 2)
 
+    def test_advance_between_polls(self):
+        now = utc("2026-12-03 12:00").astimezone()
+        st = odoo_client.build_status([{"check_in": "2026-12-03 10:00:00", "check_out": False}], now)
+        st.advance(now + timedelta(minutes=30))
+        self.assertEqual(st.worked, timedelta(hours=2, minutes=30))
+        self.assertEqual(st.segments[-1][1], now + timedelta(minutes=30))
+        out = odoo_client.build_status([{"check_in": "2026-12-03 07:00:00",
+                                         "check_out": "2026-12-03 09:00:00"}], now)
+        out.advance(now + timedelta(hours=1))
+        self.assertEqual(out.worked, timedelta(hours=2))  # checked out: no change
+
     def test_checked_out_and_empty(self):
         now = utc("2026-12-03 12:00").astimezone()
         st = odoo_client.build_status([{"check_in": "2026-12-03 07:00:00", "check_out": "2026-12-03 09:30:00"}], now)

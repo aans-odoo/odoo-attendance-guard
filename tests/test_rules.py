@@ -31,6 +31,19 @@ class Rules(unittest.TestCase):
         self.assertFalse(rules.departure_armed(self.cfg, self.sat_evening, Status(checked_in=True), True))
         self.assertFalse(rules.departure_armed(self.cfg, self.thu_morning, Status(checked_in=True), True))
 
+    def test_fast_poll(self):
+        out, inn = Status(checked_in=False), Status(checked_in=True)
+        self.assertTrue(rules.needs_fast_poll(self.cfg, self.thu_morning, out, True))
+        self.assertFalse(rules.needs_fast_poll(self.cfg, self.thu_morning, inn, True))  # nothing to remind
+        self.assertFalse(rules.needs_fast_poll(self.cfg, self.thu_morning, out, False))  # not at office
+        self.assertTrue(rules.needs_fast_poll(self.cfg, self.thu_evening, out, True))  # may check in again
+        self.assertTrue(rules.needs_fast_poll(self.cfg, self.thu_evening, inn, True))
+        self.assertFalse(rules.needs_fast_poll(self.cfg, self.sat_evening, inn, True))
+        noon = datetime(2026, 12, 3, 14, 0).astimezone()
+        self.assertFalse(rules.needs_fast_poll(self.cfg, noon, inn, True))
+        quiet = Config(lid_alarm=False, session_alarm=False)
+        self.assertFalse(rules.needs_fast_poll(quiet, self.thu_evening, inn, True))
+
     def test_window_end_is_exclusive(self):
         at_end = datetime(2026, 12, 3, 20, 0).astimezone()
         self.assertFalse(rules.in_window(at_end, "18:00", "20:00", [3]))

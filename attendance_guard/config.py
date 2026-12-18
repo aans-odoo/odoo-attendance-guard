@@ -137,8 +137,18 @@ _ATTRS = {"account": "api-key"}
 
 
 def load_key():
-    """Raises GLib.Error if the keyring is unavailable or stays locked."""
-    return Secret.password_lookup_sync(_SCHEMA, _ATTRS, None) or ""
+    """Return (key, locked), without prompting. Raises GLib.Error if the keyring is unavailable.
+
+    key is "" when no key is stored, or when it is stored in a locked keyring: locked is then True.
+    Automatic login leaves the login keyring locked until the user types their password.
+    """
+    service = Secret.Service.get_sync(Secret.ServiceFlags.NONE, None)
+    items = service.search_sync(_SCHEMA, _ATTRS, Secret.SearchFlags.LOAD_SECRETS, None)
+    for item in items:
+        secret = None if item.get_locked() else item.get_secret()
+        if secret:
+            return secret.get_text(), False
+    return "", bool(items)
 
 
 def save_key(key):

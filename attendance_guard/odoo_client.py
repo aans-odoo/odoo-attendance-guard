@@ -69,6 +69,13 @@ class Status:
     segments: list = field(default_factory=list)  # [(start, end)] local, clipped to today
     error: str = ""
 
+    def advance(self, now):
+        """Extend the open check-in to now, so worked time stays current between polls."""
+        if self.checked_in and self.segments and now > self.segments[-1][1]:
+            start, end = self.segments[-1]
+            self.segments[-1] = (start, now)
+            self.worked += now - end
+
 
 def _parse_dt(value):
     return datetime.strptime(value, _ODOO_DATETIME).replace(tzinfo=timezone.utc).astimezone()
